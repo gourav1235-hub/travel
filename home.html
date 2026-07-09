@@ -1,0 +1,2349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Budget Planner</title>
+    <meta name="description" content="Plan smarter, travel better. Create personalized travel plans, estimate expenses, discover destinations worldwide, and organize your next adventure with Travel Budget Planner.">
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --primary: #4A4A4A;
+            --accent: #6D8196;
+            --light-gray: #CBCBCB;
+            --bg: #FFFFE3;
+            --bg-card: #FFFFFF;
+            --text-primary: #2D2D2D;
+            --text-secondary: #6B6B6B;
+            --border-color: #E5E5E5;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.2s ease;
+        }
+
+        .dark {
+            --bg: #1A1A2E;
+            --bg-card: #24243E;
+            --text-primary: #F0F0F0;
+            --text-secondary: #B0B0B0;
+            --border-color: #3A3A5C;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            transition: var(--transition);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-card {
+            background: var(--bg-card);
+        }
+
+        .text-primary {
+            color: var(--text-primary);
+        }
+
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .border-custom {
+            border-color: var(--border-color);
+        }
+
+        .shadow-card {
+            box-shadow: var(--shadow-sm);
+        }
+
+        .shadow-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-accent:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(109, 129, 150, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 10px 26px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(109, 129, 150, 0.12);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .select-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        .select-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(109, 129, 150, 0.12);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: rgba(109, 129, 150, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(109, 129, 150, 0.2);
+        }
+
+        .tag-accent {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+        }
+
+        .card-hover {
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .animate-counter {
+            display: inline-block;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border-color);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--accent);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            border-top: none;
+            max-height: 320px;
+            overflow-y: auto;
+            z-index: 50;
+            box-shadow: var(--shadow-lg);
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item:hover {
+            background: rgba(109, 129, 150, 0.06);
+        }
+
+        .search-result-item .icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(109, 129, 150, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 28px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .dark .timeline-item::before {
+            border-color: var(--bg-card);
+        }
+
+        .packing-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .packing-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .packing-checkbox label {
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .packing-checkbox input:checked+label {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .weather-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .weather-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .rating-stars {
+            color: #F59E0B;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(109, 129, 150, 0.06);
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 12px;
+            right: 12px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        .dark-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .dark-toggle:hover {
+            background: rgba(109, 129, 150, 0.1);
+            color: var(--text-primary);
+        }
+
+        .hero-illustration svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: inline-block;
+            padding: 2px 0;
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .destination-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .destination-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .destination-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .destination-card:hover img {
+            transform: scale(1.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-india {
+            background: #FFE4E6;
+            color: #E11D48;
+        }
+
+        .badge-world {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+
+        .dark .badge-india {
+            background: rgba(225, 29, 72, 0.15);
+            color: #FB7185;
+        }
+
+        .dark .badge-world {
+            background: rgba(37, 99, 235, 0.15);
+            color: #60A5FA;
+        }
+
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .modal-content {
+                padding: 24px 20px;
+            }
+            .nav-desktop {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-menu-btn {
+                display: none !important;
+            }
+            .mobile-menu {
+                display: none !important;
+            }
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 72px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+
+        .mobile-menu.active {
+            display: block;
+        }
+
+        .mobile-menu a {
+            display: block;
+            padding: 12px 0;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .mobile-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            display: none;
+            max-width: 380px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .toast.active {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1.5px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+
+        .grid-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .grid-gallery img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .grid-gallery img:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .saved-trip-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            transition: var(--transition);
+        }
+
+        .saved-trip-item:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 480px) {
+            .btn-accent,
+            .btn-outline {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .hero-illustration {
+                margin-top: 24px;
+            }
+            .destination-card img {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER / NAV ===== -->
+    <header id="header" class="sticky top-0 z-50" style="background:var(--bg-card); border-bottom:1px solid var(--border-color); backdrop-filter:blur(12px);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-[72px]">
+                <!-- Logo -->
+                <a href="#" class="nav-link !p-0 flex items-center gap-2 !text-primary font-bold text-lg" id="logo-link">
+                    <i class="fas fa-compass" style="color:var(--accent); font-size:1.3rem;"></i>
+                    <span>Travel Budget Planner</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="nav-desktop flex items-center gap-1">
+                    <a href="#home" class="nav-link" data-nav>Home</a>
+                    <a href="#planner" class="nav-link" data-nav>Planner</a>
+                    <a href="#destinations" class="nav-link" data-nav>Destinations</a>
+                    <a href="#budget" class="nav-link" data-nav>Budget</a>
+                    <a href="#saved" class="nav-link" data-nav>Saved</a>
+                    <a href="#tips" class="nav-link" data-nav>Tips</a>
+                    <a href="#about" class="nav-link" data-nav>About</a>
+                    <a href="#contact" class="nav-link" data-nav>Contact</a>
+                </nav>
+
+                <!-- Right actions -->
+                <div class="flex items-center gap-2">
+                    <button class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">
+                        <i class="fas fa-moon" id="dark-icon"></i>
+                    </button>
+                    <button class="btn-accent !py-2 !px-4 !text-sm hidden sm:inline-flex" id="login-btn">
+                        <i class="fas fa-user"></i> Sign In
+                    </button>
+                    <button class="mobile-menu-btn btn-outline !py-2 !px-3 !text-sm" id="mobile-menu-btn" aria-label="Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#home" data-nav-mobile>Home</a>
+            <a href="#planner" data-nav-mobile>Planner</a>
+            <a href="#destinations" data-nav-mobile>Destinations</a>
+            <a href="#budget" data-nav-mobile>Budget Calculator</a>
+            <a href="#saved" data-nav-mobile>Saved Trips</a>
+            <a href="#tips" data-nav-mobile>Travel Tips</a>
+            <a href="#about" data-nav-mobile>About</a>
+            <a href="#contact" data-nav-mobile>Contact</a>
+            <a href="#" id="mobile-login-link"><i class="fas fa-user"></i> Sign In</a>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main>
+
+        <!-- ===== HERO ===== -->
+        <section id="home" class="relative overflow-hidden" style="background:var(--bg); padding:60px 0 80px;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <span class="tag tag-accent mb-4 inline-block">🌍 Explore the World</span>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight" style="color:var(--text-primary);">
+                            Plan Smarter.<br>
+                            <span style="color:var(--accent);">Travel Better.</span>
+                        </h1>
+                        <p class="text-lg sm:text-xl mt-6" style="color:var(--text-secondary); max-width:540px;">
+                            Create personalized travel plans, estimate your expenses, discover destinations, and organize your next adventure anywhere in the world.
+                        </p>
+                        <div class="flex flex-wrap gap-4 mt-8">
+                            <button class="btn-accent" id="hero-plan-btn">
+                                <i class="fas fa-map-marked-alt"></i> Plan My Trip
+                            </button>
+                            <button class="btn-outline" id="hero-explore-btn">
+                                <i class="fas fa-globe-asia"></i> Explore Destinations
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-illustration flex justify-center">
+                        <svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg" style="max-width:480px; width:100%;">
+                            <!-- Background -->
+                            <rect width="500" height="400" fill="none" />
+                            <!-- Mountain -->
+                            <path d="M60 320 L160 160 L260 320 Z" fill="#CBCBCB" opacity="0.5" stroke="#6D8196" stroke-width="2" />
+                            <path d="M200 320 L300 140 L400 320 Z" fill="#CBCBCB" opacity="0.4" stroke="#6D8196" stroke-width="2" />
+                            <!-- Sun -->
+                            <circle cx="400" cy="80" r="36" fill="#FFD700" opacity="0.3" />
+                            <circle cx="400" cy="80" r="28" fill="#FFD700" opacity="0.5" />
+                            <!-- Airplane -->
+                            <g transform="translate(280, 60) rotate(-15)">
+                                <ellipse cx="0" cy="0" rx="40" ry="8" fill="#6D8196" opacity="0.8" />
+                                <rect x="-8" y="-16" width="16" height="32" rx="4" fill="#4A4A4A" opacity="0.6" />
+                                <path d="M-40 0 L-52 -8 L-52 8 Z" fill="#6D8196" opacity="0.6" />
+                            </g>
+                            <!-- Suitcase -->
+                            <g transform="translate(80, 260)">
+                                <rect x="-24" y="-20" width="48" height="40" rx="6" fill="#6D8196" opacity="0.7" />
+                                <rect x="-16" y="-28" width="32" height="10" rx="4" fill="#4A4A4A" opacity="0.5" />
+                                <rect x="-6" y="-16" width="12" height="4" rx="2" fill="#FFFFE3" opacity="0.6" />
+                            </g>
+                            <!-- Passport -->
+                            <g transform="translate(140, 270) rotate(-8)">
+                                <rect x="-16" y="-22" width="32" height="44" rx="4" fill="#4A4A4A" opacity="0.6" />
+                                <rect x="-10" y="-16" width="20" height="14" rx="2" fill="#FFFFE3" opacity="0.5" />
+                                <circle cx="0" cy="-4" r="4" fill="#6D8196" opacity="0.5" />
+                            </g>
+                            <!-- Map -->
+                            <g transform="translate(340, 260)">
+                                <rect x="-28" y="-20" width="56" height="40" rx="4" fill="#CBCBCB" opacity="0.4" stroke="#6D8196" stroke-width="1.5" />
+                                <path d="M-16-8 Q0-16 16-8 Q24-2 20 8 Q12 14 0 10 Q-12 6 -16 -8" fill="none" stroke="#4A4A4A" stroke-width="1.5" opacity="0.5" />
+                                <circle cx="4" cy="2" r="3" fill="#6D8196" opacity="0.6" />
+                            </g>
+                            <!-- Compass -->
+                            <g transform="translate(210, 240)">
+                                <circle cx="0" cy="0" r="22" fill="none" stroke="#6D8196" stroke-width="2" opacity="0.7" />
+                                <circle cx="0" cy="0" r="18" fill="#FFFFE3" opacity="0.5" />
+                                <polygon points="0,-14 4,0 0,14 -4,0" fill="#4A4A4A" opacity="0.6" />
+                                <polygon points="0,-14 -4,0 0,14 4,0" fill="#6D8196" opacity="0.4" />
+                                <circle cx="0" cy="0" r="3" fill="#4A4A4A" opacity="0.5" />
+                            </g>
+                            <!-- Camera -->
+                            <g transform="translate(380, 310)">
+                                <rect x="-20" y="-14" width="40" height="28" rx="6" fill="#4A4A4A" opacity="0.5" />
+                                <rect x="-10" y="-20" width="20" height="8" rx="3" fill="#6D8196" opacity="0.6" />
+                                <circle cx="0" cy="0" r="10" fill="#CBCBCB" opacity="0.4" stroke="#6D8196" stroke-width="1.5" />
+                                <circle cx="0" cy="0" r="6" fill="#6D8196" opacity="0.5" />
+                                <circle cx="12" cy="-8" r="3" fill="#FFD700" opacity="0.4" />
+                            </g>
+                            <!-- Decorative dots -->
+                            <circle cx="40" cy="120" r="4" fill="#6D8196" opacity="0.2" />
+                            <circle cx="460" cy="200" r="6" fill="#6D8196" opacity="0.15" />
+                            <circle cx="320" cy="360" r="5" fill="#6D8196" opacity="0.2" />
+                            <circle cx="100" cy="180" r="3" fill="#6D8196" opacity="0.25" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== GLOBAL SEARCH ===== -->
+        <section style="background:var(--bg-card); border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color); padding:24px 0;">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6">
+                <div class="relative" id="search-container">
+                    <div class="flex items-center gap-3 bg-card p-2 rounded-xl" style="border:2px solid var(--border-color); transition:var(--transition);" id="search-wrapper">
+                        <i class="fas fa-search ml-3" style="color:var(--text-secondary);"></i>
+                        <input type="text" id="global-search" class="input-field !border-none !bg-transparent !shadow-none !p-2" placeholder="Search any destination, country, city, trek, beach, mountain..." autocomplete="off">
+                        <button class="btn-accent !py-2 !px-5 !text-sm whitespace-nowrap" id="search-btn">
+                            <i class="fas fa-arrow-right"></i> Search
+                        </button>
+                    </div>
+                    <!-- Search Results -->
+                    <div class="search-results" id="search-results"></div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-3 justify-center">
+                    <span class="text-xs" style="color:var(--text-secondary);">Trending:</span>
+                    <button class="text-xs tag trending-tag" data-dest="Manali">Manali</button>
+                    <button class="text-xs tag trending-tag" data-dest="Goa">Goa</button>
+                    <button class="text-xs tag trending-tag" data-dest="Bali">Bali</button>
+                    <button class="text-xs tag trending-tag" data-dest="Paris">Paris</button>
+                    <button class="text-xs tag trending-tag" data-dest="Tokyo">Tokyo</button>
+                    <button class="text-xs tag trending-tag" data-dest="Leh Ladakh">Leh Ladakh</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FEATURED DESTINATIONS ===== -->
+        <section id="destinations" style="padding:64px 0;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Explore Destinations</h2>
+                    <p class="section-subtitle">Handpicked places for your next adventure</p>
+                    <div class="flex flex-wrap justify-center gap-3 mt-4">
+                        <button class="tab-btn active" data-tab="india">🇮🇳 Popular in India</button>
+                        <button class="tab-btn" data-tab="world">🌍 Trending Worldwide</button>
+                    </div>
+                </div>
+                <div id="dest-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ===== TRIP PLANNER ===== -->
+        <section id="planner" style="padding:64px 0; background:var(--bg-card); border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Plan Your Trip</h2>
+                    <p class="section-subtitle">Fill in your preferences and get a personalized travel plan</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Form -->
+                    <div class="lg:col-span-1">
+                        <div style="background:var(--bg); border-radius:var(--radius); padding:28px; border:1px solid var(--border-color);">
+                            <form id="trip-form" novalidate>
+                                <div class="space-y-5">
+                                    <!-- Destination -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Destination</label>
+                                        <input type="text" id="form-dest" class="input-field" placeholder="e.g. Manali, Bali, Paris..." required>
+                                        <span class="text-xs text-red-500 hidden" id="dest-error">Please enter a destination</span>
+                                    </div>
+                                    <!-- Budget & Currency -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Budget</label>
+                                            <input type="number" id="form-budget" class="input-field" placeholder="50000" min="1" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Currency</label>
+                                            <select id="form-currency" class="select-field">
+                                                <option value="INR">INR ₹</option>
+                                                <option value="USD">USD $</option>
+                                                <option value="EUR">EUR €</option>
+                                                <option value="GBP">GBP £</option>
+                                                <option value="JPY">JPY ¥</option>
+                                                <option value="AUD">AUD A$</option>
+                                                <option value="CAD">CAD C$</option>
+                                                <option value="SGD">SGD S$</option>
+                                                <option value="AED">AED د.إ</option>
+                                                <option value="NPR">NPR रू</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <!-- Duration -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Start Date</label>
+                                            <input type="date" id="form-start" class="input-field" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">End Date</label>
+                                            <input type="date" id="form-end" class="input-field" required>
+                                        </div>
+                                    </div>
+                                    <!-- Travelers -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Adults</label>
+                                            <input type="number" id="form-adults" class="input-field" value="2" min="1" max="20">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Children</label>
+                                            <input type="number" id="form-children" class="input-field" value="0" min="0" max="10">
+                                        </div>
+                                    </div>
+                                    <!-- Travel Style -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Travel Style</label>
+                                        <select id="form-style" class="select-field">
+                                            <option value="budget">Budget</option>
+                                            <option value="backpacker">Backpacker</option>
+                                            <option value="comfort">Comfort</option>
+                                            <option value="luxury">Luxury</option>
+                                        </select>
+                                    </div>
+                                    <!-- Transportation -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Transportation</label>
+                                        <select id="form-transport" class="select-field">
+                                            <option value="flight">Flight</option>
+                                            <option value="train">Train</option>
+                                            <option value="bus">Bus</option>
+                                            <option value="car">Car</option>
+                                        </select>
+                                    </div>
+                                    <!-- Accommodation -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" style="color:var(--text-primary);">Accommodation</label>
+                                        <select id="form-accommodation" class="select-field">
+                                            <option value="hostel">Hostel</option>
+                                            <option value="hotel">Hotel</option>
+                                            <option value="homestay">Homestay</option>
+                                            <option value="resort">Resort</option>
+                                        </select>
+                                    </div>
+                                    <!-- Activities (multi-select style) -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2" style="color:var(--text-primary);">Activities</label>
+                                        <div class="flex flex-wrap gap-2" id="activities-container"></div>
+                                    </div>
+                                    <!-- Buttons -->
+                                    <div class="flex gap-3 pt-2">
+                                        <button type="submit" class="btn-accent flex-1 justify-center">
+                                            <i class="fas fa-wand-magic-sparkles"></i> Generate Trip
+                                        </button>
+                                        <button type="reset" class="btn-outline flex-1 justify-center" id="reset-form-btn">
+                                            <i class="fas fa-rotate"></i> Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Results -->
+                    <div class="lg:col-span-2">
+                        <div id="planner-results">
+                            <div class="empty-state" id="planner-empty">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <h3 class="text-lg font-semibold mt-2" style="color:var(--text-primary);">Your Trip Awaits</h3>
+                                <p class="text-sm mt-1">Fill in the form and click "Generate Trip" to see your personalized plan.</p>
+                            </div>
+                            <div id="planner-output" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== BUDGET CALCULATOR ===== -->
+        <section id="budget" style="padding:64px 0;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Budget Breakdown</h2>
+                    <p class="section-subtitle">See where your money goes with detailed estimates</p>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-10 items-start">
+                    <!-- Chart & Summary -->
+                    <div>
+                        <div style="background:var(--bg-card); border-radius:var(--radius); padding:28px; border:1px solid var(--border-color);">
+                            <div class="chart-container">
+                                <canvas id="budget-chart"></canvas>
+                            </div>
+                            <div id="budget-summary" class="mt-6 space-y-3"></div>
+                            <div class="mt-6">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span style="color:var(--text-secondary);">Total Budget Used</span>
+                                    <span class="font-semibold" id="budget-used-label">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="budget-progress" style="width:0%;"></div>
+                                </div>
+                                <div class="flex justify-between text-sm mt-2">
+                                    <span style="color:var(--text-secondary);">Remaining</span>
+                                    <span class="font-semibold" style="color:var(--accent);" id="budget-remaining-label">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Daily breakdown -->
+                    <div>
+                        <div style="background:var(--bg-card); border-radius:var(--radius); padding:28px; border:1px solid var(--border-color);">
+                            <h3 class="text-lg font-semibold mb-4">Daily Cost Breakdown</h3>
+                            <div id="daily-cost-list" class="space-y-3"></div>
+                            <div class="mt-6 pt-4 border-t border-custom">
+                                <div class="flex justify-between text-lg font-bold">
+                                    <span>Total Estimated Cost</span>
+                                    <span style="color:var(--accent);" id="total-cost-label">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== DAILY ITINERARY ===== -->
+        <section id="itinerary-section" style="padding:64px 0; background:var(--bg-card); border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Daily Itinerary</h2>
+                    <p class="section-subtitle">Your day-by-day travel plan with timings and recommendations</p>
+                </div>
+                <div id="itinerary-content">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-day"></i>
+                        <h3 class="text-lg font-semibold mt-2" style="color:var(--text-primary);">No itinerary yet</h3>
+                        <p class="text-sm mt-1">Generate a trip plan to see your daily itinerary here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PACKING CHECKLIST ===== -->
+        <section id="packing" style="padding:64px 0;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Packing Checklist</h2>
+                    <p class="section-subtitle">Never forget essentials with a smart packing list</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8" id="packing-grid"></div>
+            </div>
+        </section>
+
+        <!-- ===== SAVED TRIPS ===== -->
+        <section id="saved" style="padding:64px 0; background:var(--bg-card); border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Saved Trips</h2>
+                    <p class="section-subtitle">Your planned adventures, ready when you are</p>
+                </div>
+                <div id="saved-trips-container">
+                    <div class="empty-state">
+                        <i class="fas fa-bookmark"></i>
+                        <h3 class="text-lg font-semibold mt-2" style="color:var(--text-primary);">No saved trips yet</h3>
+                        <p class="text-sm mt-1">Generate and save a trip to see it here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TRAVEL TIPS ===== -->
+        <section id="tips" style="padding:64px 0;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="section-title">Travel Tips & Insights</h2>
+                    <p class="section-subtitle">Smart advice for every traveler</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="tips-grid"></div>
+            </div>
+        </section>
+
+        <!-- ===== ABOUT ===== -->
+        <section id="about" style="padding:64px 0; background:var(--bg-card); border-top:1px solid var(--border-color);">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+                <h2 class="section-title">About Travel Budget Planner</h2>
+                <p class="section-subtitle max-w-2xl mx-auto">
+                    We help travelers worldwide plan smarter, budget better, and explore more. Built for Indian travelers
+                    with a global perspective — covering every country, city, and hidden gem on Earth.
+                </p>
+                <div class="grid sm:grid-cols-3 gap-8 mt-8">
+                    <div>
+                        <div style="color:var(--accent); font-size:2.5rem; font-weight:700;">50K+</div>
+                        <p class="text-sm" style="color:var(--text-secondary);">Trips Planned</p>
+                    </div>
+                    <div>
+                        <div style="color:var(--accent); font-size:2.5rem; font-weight:700;">195+</div>
+                        <p class="text-sm" style="color:var(--text-secondary);">Countries Covered</p>
+                    </div>
+                    <div>
+                        <div style="color:var(--accent); font-size:2.5rem; font-weight:700;">4.8★</div>
+                        <p class="text-sm" style="color:var(--text-secondary);">User Rating</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CONTACT ===== -->
+        <section id="contact" style="padding:64px 0;">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+                <h2 class="section-title">Get In Touch</h2>
+                <p class="section-subtitle">Questions, feedback, or collaboration? We'd love to hear from you.</p>
+                <form id="contact-form" class="max-w-lg mx-auto mt-8 space-y-4 text-left">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <input type="text" class="input-field" placeholder="Your Name" required>
+                        <input type="email" class="input-field" placeholder="Your Email" required>
+                    </div>
+                    <input type="text" class="input-field" placeholder="Subject">
+                    <textarea class="input-field" rows="4" placeholder="Your message..." required></textarea>
+                    <button type="submit" class="btn-accent w-full justify-center">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer style="background:var(--bg-card); border-top:1px solid var(--border-color); padding:48px 0 24px;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="font-bold text-lg mb-3 flex items-center gap-2">
+                        <i class="fas fa-compass" style="color:var(--accent);"></i> Travel Budget Planner
+                    </h4>
+                    <p class="text-sm" style="color:var(--text-secondary);">Plan smarter, travel better. Your all-in-one travel planning companion.</p>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-3">Quick Links</h5>
+                    <div class="flex flex-col gap-2">
+                        <a href="#home" class="footer-link">Home</a>
+                        <a href="#planner" class="footer-link">Planner</a>
+                        <a href="#destinations" class="footer-link">Destinations</a>
+                        <a href="#budget" class="footer-link">Budget Calculator</a>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-3">Support</h5>
+                    <div class="flex flex-col gap-2">
+                        <a href="#about" class="footer-link">About</a>
+                        <a href="#contact" class="footer-link">Contact</a>
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <a href="#" class="footer-link">Terms of Service</a>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-3">Follow Us</h5>
+                    <div class="flex gap-3">
+                        <a href="#" class="footer-link text-xl"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="footer-link text-xl"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="footer-link text-xl"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="footer-link text-xl"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-10 pt-6 text-center text-sm" style="border-top:1px solid var(--border-color); color:var(--text-secondary);">
+                &copy; 2025 Travel Budget Planner. All rights reserved. Made with ❤️ for travelers worldwide.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== LOGIN MODAL ===== -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+            <h3 class="text-2xl font-bold mb-1">Welcome Back</h3>
+            <p class="text-sm mb-6" style="color:var(--text-secondary);">Sign in to access your saved trips.</p>
+            <form id="login-form" class="space-y-4">
+                <input type="email" class="input-field" placeholder="Email address" required>
+                <input type="password" class="input-field" placeholder="Password" required>
+                <button type="submit" class="btn-accent w-full justify-center">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+                <p class="text-center text-sm" style="color:var(--text-secondary);">
+                    Don't have an account? <a href="#" style="color:var(--accent);" id="signup-switch">Sign Up</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" style="color:#22C55E;"></i>
+        <span id="toast-msg">Trip generated successfully!</span>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ━━━ DATA LAYER ━━━
+
+            const activitiesList = [
+                { id: 'adventure', label: 'Adventure' },
+                { id: 'nature', label: 'Nature' },
+                { id: 'photography', label: 'Photography' },
+                { id: 'food', label: 'Food' },
+                { id: 'culture', label: 'Culture' },
+                { id: 'shopping', label: 'Shopping' },
+                { id: 'nightlife', label: 'Nightlife' },
+                { id: 'relaxation', label: 'Relaxation' },
+            ];
+
+            const destinationsIndia = [
+                { name: 'Manali', image: 'https://picsum.photos/400/300?random=10', budget: '₹15,000 – ₹25,000',
+                    bestTime: 'Oct–Jun', weather: '🌤 15°C', rating: '4.7',
+                    desc: 'Snow-capped peaks, pine forests, and adventure sports in Himachal.',
+                    badge: 'india' },
+                { name: 'Leh Ladakh', image: 'https://picsum.photos/400/300?random=11', budget: '₹20,000 – ₹35,000',
+                    bestTime: 'May–Sep', weather: '🌤 12°C', rating: '4.8',
+                    desc: 'Breathtaking landscapes, monasteries, and high-altitude treks.', badge: 'india' },
+                { name: 'Kashmir', image: 'https://picsum.photos/400/300?random=12', budget: '₹18,000 – ₹30,000',
+                    bestTime: 'Mar–Nov', weather: '🌤 18°C', rating: '4.7',
+                    desc: 'Paradise on Earth — gardens, lakes, and snow-clad mountains.', badge: 'india' },
+                { name: 'Goa', image: 'https://picsum.photos/400/300?random=13', budget: '₹12,000 – ₹22,000',
+                    bestTime: 'Nov–Feb', weather: '🌤 28°C', rating: '4.6',
+                    desc: 'Sun, sand, seafood, and vibrant nightlife on the coast.', badge: 'india' },
+                { name: 'Kerala', image: 'https://picsum.photos/400/300?random=14', budget: '₹14,000 – ₹24,000',
+                    bestTime: 'Sep–Mar', weather: '🌤 26°C', rating: '4.7',
+                    desc: 'Backwaters, Ayurveda, lush greenery, and serene beaches.', badge: 'india' },
+                { name: 'Meghalaya', image: 'https://picsum.photos/400/300?random=15', budget: '₹12,000 – ₹20,000',
+                    bestTime: 'Oct–Jun', weather: '🌤 20°C', rating: '4.6',
+                    desc: 'Living root bridges, waterfalls, and pristine landscapes.', badge: 'india' },
+                { name: 'Sikkim', image: 'https://picsum.photos/400/300?random=16', budget: '₹14,000 – ₹26,000',
+                    bestTime: 'Mar–Jun, Sep–Dec', weather: '🌤 14°C', rating: '4.7',
+                    desc: 'Himalayan beauty, monasteries, and Kanchenjunga views.', badge: 'india' },
+                { name: 'Jaipur', image: 'https://picsum.photos/400/300?random=17', budget: '₹10,000 – ₹18,000',
+                    bestTime: 'Oct–Mar', weather: '🌤 24°C', rating: '4.5',
+                    desc: 'Pink City — forts, palaces, and vibrant bazaars.', badge: 'india' },
+                { name: 'Andaman', image: 'https://picsum.photos/400/300?random=18', budget: '₹20,000 – ₹35,000',
+                    bestTime: 'Oct–May', weather: '🌤 27°C', rating: '4.6',
+                    desc: 'Crystal clear waters, coral reefs, and tropical beaches.', badge: 'india' },
+                { name: 'Rishikesh', image: 'https://picsum.photos/400/300?random=19', budget: '₹8,000 – ₹15,000',
+                    bestTime: 'Sep–Jun', weather: '🌤 22°C', rating: '4.5',
+                    desc: 'Yoga capital, river rafting, and spiritual retreats.', badge: 'india' },
+            ];
+
+            const destinationsWorld = [
+                { name: 'Bali', image: 'https://picsum.photos/400/300?random=20', budget: '$800 – $1,500',
+                    bestTime: 'Apr–Oct', weather: '🌤 28°C', rating: '4.7',
+                    desc: 'Temples, rice terraces, surf, and vibrant culture in Indonesia.', badge: 'world' },
+                { name: 'Paris', image: 'https://picsum.photos/400/300?random=21', budget: '$1,200 – $2,500',
+                    bestTime: 'Apr–Jun, Sep–Oct', weather: '🌤 18°C', rating: '4.6',
+                    desc: 'City of Light — art, fashion, cuisine, and timeless romance.', badge: 'world' },
+                { name: 'Tokyo', image: 'https://picsum.photos/400/300?random=22', budget: '$1,500 – $2,800',
+                    bestTime: 'Mar–May, Sep–Nov', weather: '🌤 16°C', rating: '4.8',
+                    desc: 'Neon-lit futurism meets ancient temples and cherry blossoms.', badge: 'world' },
+                { name: 'Santorini', image: 'https://picsum.photos/400/300?random=23', budget: '$1,800 – $3,200',
+                    bestTime: 'Apr–Oct', weather: '🌤 24°C', rating: '4.7',
+                    desc: 'Iconic white-washed villages, blue domes, and sunset views.', badge: 'world' },
+                { name: 'Dubai', image: 'https://picsum.photos/400/300?random=24', budget: '$1,200 – $2,500',
+                    bestTime: 'Nov–Mar', weather: '🌤 26°C', rating: '4.6',
+                    desc: 'Ultramodern architecture, luxury shopping, and desert safaris.', badge: 'world' },
+                { name: 'New Zealand', image: 'https://picsum.photos/400/300?random=25', budget: '$2,000 – $3,500',
+                    bestTime: 'Oct–Apr', weather: '🌤 18°C', rating: '4.8',
+                    desc: 'Epic landscapes, fjords, Maori culture, and adventure sports.', badge: 'world' },
+                { name: 'Switzerland', image: 'https://picsum.photos/400/300?random=26', budget: '$2,200 – $4,000',
+                    bestTime: 'Jun–Aug, Dec–Feb', weather: '🌤 14°C', rating: '4.8',
+                    desc: 'Alpine beauty, chocolate, skiing, and scenic train rides.', badge: 'world' },
+                { name: 'Norway', image: 'https://picsum.photos/400/300?random=27', budget: '$2,000 – $3,800',
+                    bestTime: 'May–Sep', weather: '🌤 12°C', rating: '4.7',
+                    desc: 'Fjords, northern lights, Viking heritage, and Arctic adventures.', badge: 'world' },
+                { name: 'Thailand', image: 'https://picsum.photos/400/300?random=28', budget: '$600 – $1,200',
+                    bestTime: 'Nov–Feb', weather: '🌤 30°C', rating: '4.6',
+                    desc: 'Tropical beaches, temples, street food, and vibrant culture.', badge: 'world' },
+                { name: 'Canada', image: 'https://picsum.photos/400/300?random=29', budget: '$1,800 – $3,200',
+                    bestTime: 'Jun–Sep', weather: '🌤 20°C', rating: '4.7',
+                    desc: 'Rockies, maple forests, multicultural cities, and wildlife.', badge: 'world' },
+            ];
+
+            const allDestinations = [...destinationsIndia, ...destinationsWorld];
+
+            const searchableDestinations = [
+                'Manali', 'Leh Ladakh', 'Kashmir', 'Goa', 'Kerala', 'Meghalaya', 'Sikkim', 'Jaipur', 'Andaman',
+                'Rishikesh',
+                'Bali', 'Paris', 'Tokyo', 'Santorini', 'Dubai', 'New Zealand', 'Switzerland', 'Norway', 'Thailand',
+                'Canada',
+                'Hampta Pass', 'Valley of Flowers', 'Kasol', 'Sainj Valley', 'Banff', 'Machu Picchu', 'Iceland',
+                'Swiss Alps',
+                'Maldives', 'Singapore', 'Kuala Lumpur', 'Cape Town', 'Sydney', 'Rome', 'Barcelona', 'London',
+                'New York', 'Los Angeles', 'Hawaii', 'Fiji', 'Mauritius', 'Seychelles', 'Lakshadweep', 'Coorg',
+                'Munnar', 'Darjeeling', 'Shimla', 'Dharamshala', 'Spiti Valley', 'Zanskar', 'Tawang', 'Majuli',
+                'Hampi', 'Udaipur', 'Jaisalmer', 'Varanasi', 'Kolkata', 'Mumbai', 'Delhi', 'Chennai', 'Bengaluru',
+                'Hyderabad', 'Pune', 'Ahmedabad', 'Chandigarh', 'Bhopal', 'Lucknow', 'Patna', 'Guwahati', 'Bhubaneswar',
+                'Amritsar', 'Ajmer', 'Pushkar', 'Mathura', 'Vrindavan', 'Ranthambore', 'Jim Corbett', 'Kaziranga',
+                'Sunderbans', 'Periyar', 'Bandipur', 'Gir', 'Sariska', 'Dudhwa', 'Kanha', 'Tadoba', 'Great Barrier Reef',
+                'Amazon Rainforest', 'Sahara Desert', 'Antarctica', 'Mount Everest', 'K2', 'Fuji Mountain',
+                'Table Mountain',
+                'Grand Canyon', 'Victoria Falls', 'Niagara Falls', 'Iguazu Falls', 'Plitvice Lakes', 'Lake Como',
+                'Lake Bled', 'Lake Tahoe', 'Loch Ness', 'Dal Lake', 'Chilika Lake', 'Loktak Lake', 'Pangong Tso',
+                'Tso Moriri', 'Chandratal Lake', 'Prashar Lake', 'Bhrigu Lake'
+            ];
+
+            const packingCategories = [{
+                title: '👕 Clothing',
+                items: ['T-shirts (4–5)', 'Jeans / trousers', 'Shorts', 'Jacket / hoodie', 'Raincoat / poncho',
+                    'Underwear (5–6)', 'Socks (5–6)', 'Pyjamas', 'Swimwear', 'Comfortable walking shoes'
+                ]
+            }, {
+                title: '🧴 Toiletries',
+                items: ['Toothbrush & toothpaste', 'Shampoo & soap', 'Deodorant', 'Sunscreen SPF 50',
+                    'Moisturizer', 'Lip balm', 'Hand sanitizer', 'Tissues / wet wipes', 'First-aid kit',
+                    'Insect repellent'
+                ]
+            }, {
+                title: '🔧 Essentials',
+                items: ['Passport / ID', 'Visa documents', 'Travel insurance', 'Phone & charger',
+                    'Power bank', 'Universal adapter', 'Wallet & cash', 'Credit / debit card',
+                    'Water bottle', 'Daypack / sling bag'
+                ]
+            }, ];
+
+            const travelTips = [
+                { icon: 'fas fa-shield-alt', title: 'Travel Insurance', desc: 'Always get comprehensive travel insurance. It covers medical emergencies, trip cancellations, and lost luggage.' },
+                { icon: 'fas fa-wallet', title: 'Budget Buffer', desc: 'Keep 15–20% extra budget for unexpected expenses like flight delays, medical needs, or spontaneous activities.' },
+                { icon: 'fas fa-sun', title: 'Check Weather', desc: 'Research the weather of your destination during your travel dates. Pack accordingly to avoid discomfort.' },
+                { icon: 'fas fa-passport', title: 'Document Copies', desc: 'Carry photocopies of your passport, visa, and travel insurance. Store digital copies in your email too.' },
+                { icon: 'fas fa-plane', title: 'Early Booking', desc: 'Book flights and accommodation at least 4–6 weeks in advance to get the best rates and availability.' },
+                { icon: 'fas fa-map-signs', title: 'Local SIM', desc: 'Get a local SIM card or eSIM at your destination for affordable data and easy navigation.' },
+                { icon: 'fas fa-utensils', title: 'Eat Local', desc: 'Skip tourist-heavy restaurants. Try local street food and family-run eateries for authentic flavors and better prices.' },
+                { icon: 'fas fa-shoe-prints', title: 'Comfortable Shoes', desc: 'You\'ll walk more than expected. Invest in quality, broken-in walking shoes to avoid blisters.' },
+                { icon: 'fas fa-hand-holding-heart', title: 'Stay Hydrated', desc: 'Carry a reusable water bottle. Staying hydrated is crucial, especially in warm climates or high altitudes.' },
+            ];
+
+            // ━━━ RENDER FUNCTIONS ━━━
+
+            function renderDestinations(items, tab) {
+                return items.map(d => `
+                    <div class="destination-card">
+                        <img src="${d.image}" alt="${d.name}" loading="lazy">
+                        <div class="p-5">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-lg">${d.name}</h3>
+                                <span class="badge ${d.badge === 'india' ? 'badge-india' : 'badge-world'}">${d.badge === 'india' ? '🇮🇳 India' : '🌍 World'}</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm mb-2" style="color:var(--text-secondary);">
+                                <span>💰 ${d.budget}</span>
+                                <span>📅 ${d.bestTime}</span>
+                                <span>${d.weather}</span>
+                            </div>
+                            <div class="flex items-center gap-1 mb-2">
+                                <span class="rating-stars">★</span>
+                                <span class="font-semibold text-sm">${d.rating}</span>
+                            </div>
+                            <p class="text-sm mb-4" style="color:var(--text-secondary);">${d.desc}</p>
+                            <button class="btn-accent !py-2 !px-4 !text-sm w-full explore-dest-btn" data-dest="${d.name}">
+                                <i class="fas fa-compass"></i> Explore
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function renderActivities(items) {
+                return items.map(a => `
+                    <label class="flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-full text-sm" style="border:1.5px solid var(--border-color); transition:var(--transition);" data-activity-id="${a.id}">
+                        <input type="checkbox" class="activity-checkbox" value="${a.id}" style="accent-color:var(--accent);">
+                        <span>${a.label}</span>
+                    </label>
+                `).join('');
+            }
+
+            function renderPackingCategories(categories) {
+                return categories.map(c => `
+                    <div style="background:var(--bg-card); border-radius:var(--radius); padding:24px; border:1px solid var(--border-color);">
+                        <h3 class="font-semibold text-lg mb-3">${c.title}</h3>
+                        <div class="space-y-1">
+                            ${c.items.map(item => `
+                                <label class="packing-checkbox">
+                                    <input type="checkbox" class="packing-check">
+                                    <label>${item}</label>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function renderTravelTips(items) {
+                return items.map(t => `
+                    <div style="background:var(--bg-card); border-radius:var(--radius); padding:24px; border:1px solid var(--border-color); transition:var(--transition);" class="card-hover">
+                        <div style="color:var(--accent); font-size:1.5rem; margin-bottom:12px;"><i class="${t.icon}"></i></div>
+                        <h3 class="font-semibold text-base mb-1">${t.title}</h3>
+                        <p class="text-sm" style="color:var(--text-secondary);">${t.desc}</p>
+                    </div>
+                `).join('');
+            }
+
+            function renderBudgetSummary(budgetData) {
+                const items = budgetData.items;
+                const total = budgetData.total;
+                const remaining = budgetData.remaining;
+                const pct = budgetData.percentUsed;
+                const currency = budgetData.currency;
+                const symbol = currencySymbol(currency);
+
+                return items.map(i => `
+                    <div class="flex items-center justify-between py-2 border-b border-custom last:border-b-0">
+                        <div class="flex items-center gap-2">
+                            <span style="color:${i.color}; width:10px; height:10px; border-radius:50%; display:inline-block; background:${i.color};"></span>
+                            <span style="color:var(--text-primary);">${i.label}</span>
+                        </div>
+                        <span class="font-medium">${symbol}${i.amount.toLocaleString()}</span>
+                    </div>
+                `).join('');
+            }
+
+            function renderDailyCosts(days, currency) {
+                const symbol = currencySymbol(currency);
+                return days.map((d, idx) => `
+                    <div class="flex items-center justify-between py-2 border-b border-custom last:border-b-0">
+                        <span style="color:var(--text-secondary);">Day ${idx + 1}</span>
+                        <span class="font-medium">${symbol}${d.toLocaleString()}</span>
+                    </div>
+                `).join('');
+            }
+
+            function renderItinerary(daysData, currency) {
+                const symbol = currencySymbol(currency);
+                if (!daysData || daysData.length === 0) {
+                    return `<div class="empty-state"><i class="fas fa-calendar-day"></i><h3 class="text-lg font-semibold mt-2">No itinerary yet</h3></div>`;
+                }
+                return `
+                    <div class="timeline max-w-2xl mx-auto">
+                        ${daysData.map((day, idx) => `
+                            <div class="timeline-item">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="font-bold text-base" style="color:var(--accent);">Day ${idx + 1}</span>
+                                    <span class="text-sm" style="color:var(--text-secondary);">${day.date || ''}</span>
+                                </div>
+                                <div class="space-y-2">
+                                    ${day.activities.map(a => `
+                                        <div class="flex items-start gap-3 text-sm">
+                                            <span style="color:var(--accent); min-width:60px; font-weight:500;">${a.time}</span>
+                                            <span style="color:var(--text-primary);">${a.activity}</span>
+                                            ${a.cost ? `<span style="color:var(--text-secondary); margin-left:auto; white-space:nowrap;">${symbol}${a.cost}</span>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            function renderSavedTrips(trips) {
+                if (!trips || trips.length === 0) {
+                    return `
+                        <div class="empty-state">
+                            <i class="fas fa-bookmark"></i>
+                            <h3 class="text-lg font-semibold mt-2" style="color:var(--text-primary);">No saved trips yet</h3>
+                            <p class="text-sm mt-1" style="color:var(--text-secondary);">Generate and save a trip to see it here.</p>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${trips.map((t, idx) => `
+                            <div class="saved-trip-item">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-bold text-base">${t.destination}</h3>
+                                    <button class="text-sm" style="color:#EF4444;" data-remove-trip="${idx}"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                                <div class="text-sm space-y-1" style="color:var(--text-secondary);">
+                                    <p>💰 ${t.budget} ${t.currency}</p>
+                                    <p>📅 ${t.duration} days</p>
+                                    <p>👥 ${t.travelers} travelers</p>
+                                    <p>🏠 ${t.accommodation}</p>
+                                </div>
+                                <button class="btn-accent !py-1.5 !px-3 !text-xs w-full mt-3 view-saved-trip" data-saved-idx="${idx}">
+                                    <i class="fas fa-eye"></i> View Plan
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // ━━━ UTILITY FUNCTIONS ━━━
+
+            function currencySymbol(code) {
+                const map = { INR: '₹', USD: '$', EUR: '€', GBP: '£', JPY: '¥', AUD: 'A$', CAD: 'C$', SGD: 'S$',
+                    AED: 'د.إ', NPR: 'रू' };
+                return map[code] || code + ' ';
+            }
+
+            function currencyRateToINR(code) {
+                const rates = { INR: 1, USD: 83.5, EUR: 90.2, GBP: 105.6, JPY: 0.55, AUD: 54.8, CAD: 61.2, SGD: 62.0,
+                    AED: 22.7, NPR: 0.625 };
+                return rates[code] || 1;
+            }
+
+            function convertCurrency(amount, from, to) {
+                const inINR = amount * currencyRateToINR(from);
+                return inINR / currencyRateToINR(to);
+            }
+
+            function validateEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            }
+
+            function showToast(msg, icon) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                const i = toast.querySelector('i');
+                i.className = icon || 'fas fa-check-circle';
+                i.style.color = icon && icon.includes('times') ? '#EF4444' : '#22C55E';
+                toast.classList.add('active');
+                setTimeout(() => toast.classList.remove('active'), 4000);
+            }
+
+            // ━━━ STATE ━━━
+
+            let currentTab = 'india';
+            let allTripsGenerated = [];
+            let savedTrips = [];
+            let currentCurrency = 'INR';
+            let budgetChartInstance = null;
+            let lastGeneratedData = null;
+
+            // ━━━ MOUNT FUNCTIONS ━━━
+
+            function mountDestinations(tab) {
+                const grid = document.getElementById('dest-grid');
+                const data = tab === 'india' ? destinationsIndia : destinationsWorld;
+                grid.innerHTML = renderDestinations(data, tab);
+            }
+
+            function mountActivities() {
+                document.getElementById('activities-container').innerHTML = renderActivities(activitiesList);
+            }
+
+            function mountPacking() {
+                document.getElementById('packing-grid').innerHTML = renderPackingCategories(packingCategories);
+            }
+
+            function mountTips() {
+                document.getElementById('tips-grid').innerHTML = renderTravelTips(travelTips);
+            }
+
+            function mountSavedTrips() {
+                document.getElementById('saved-trips-container').innerHTML = renderSavedTrips(savedTrips);
+            }
+
+            // ━━━ SEARCH ━━━
+
+            function performSearch(query) {
+                const q = query.toLowerCase().trim();
+                if (!q) {
+                    document.getElementById('search-results').classList.remove('active');
+                    return;
+                }
+                const results = searchableDestinations.filter(d => d.toLowerCase().includes(q));
+                const container = document.getElementById('search-results');
+                if (results.length === 0) {
+                    container.innerHTML =
+                        `<div class="search-result-item" style="justify-content:center; color:var(--text-secondary);">No results found</div>`;
+                } else {
+                    container.innerHTML = results.slice(0, 10).map(r => `
+                        <div class="search-result-item" data-search-dest="${r}">
+                            <div class="icon"><i class="fas fa-map-pin"></i></div>
+                            <div>
+                                <div class="font-medium text-sm">${r}</div>
+                                <div class="text-xs" style="color:var(--text-secondary);">Destination</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                container.classList.add('active');
+            }
+
+            // ━━━ TRIP GENERATION ━━━
+
+            function generateTripData(formData) {
+                const dest = formData.destination;
+                const budget = parseFloat(formData.budget) || 50000;
+                const currency = formData.currency;
+                const start = formData.startDate;
+                const end = formData.endDate;
+                const adults = parseInt(formData.adults) || 2;
+                const children = parseInt(formData.children) || 0;
+                const style = formData.style;
+                const transport = formData.transport;
+                const accommodation = formData.accommodation;
+                const activities = formData.activities;
+
+                const duration = Math.max(1, Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)));
+                const totalTravelers = adults + children;
+
+                // Generate realistic budget breakdown
+                const baseDaily = style === 'budget' ? 1500 : style === 'backpacker' ? 2000 : style === 'comfort' ? 4000 :
+                    8000;
+                const transportMultiplier = transport === 'flight' ? 2.5 : transport === 'train' ? 1.0 : transport ===
+                    'bus' ? 0.8 : 1.2;
+                const accommodationMultiplier = accommodation === 'hostel' ? 0.7 : accommodation === 'hotel' ? 1.2 :
+                    accommodation === 'homestay' ? 1.0 : 2.0;
+
+                const transportCost = Math.round(budget * 0.25 * transportMultiplier * (duration / 7));
+                const accommodationCost = Math.round(budget * 0.35 * accommodationMultiplier * (duration / 7));
+                const foodCost = Math.round(budget * 0.18 * (totalTravelers));
+                const activitiesCost = Math.round(budget * 0.12 * (activities.length / 4 + 0.5));
+                const shoppingCost = Math.round(budget * 0.06);
+                const emergencyFund = Math.round(budget * 0.04);
+                const taxes = Math.round(budget * 0.02);
+
+                const totalCost = transportCost + accommodationCost + foodCost + activitiesCost + shoppingCost +
+                    emergencyFund + taxes;
+                const remaining = budget - totalCost;
+                const percentUsed = Math.min(100, Math.round((totalCost / budget) * 100));
+
+                const budgetItems = [
+                    { label: 'Transportation', amount: transportCost, color: '#6D8196' },
+                    { label: 'Accommodation', amount: accommodationCost, color: '#4A4A4A' },
+                    { label: 'Food', amount: foodCost, color: '#9CA3AF' },
+                    { label: 'Activities', amount: activitiesCost, color: '#D1D5DB' },
+                    { label: 'Shopping', amount: shoppingCost, color: '#E5E7EB' },
+                    { label: 'Emergency Fund', amount: emergencyFund, color: '#F3F4F6' },
+                    { label: 'Taxes', amount: taxes, color: '#CBCBCB' },
+                ];
+
+                // Generate daily costs
+                const dailyCosts = [];
+                for (let i = 0; i < duration; i++) {
+                    const dayBase = Math.round(baseDaily * (0.8 + Math.random() * 0.4));
+                    dailyCosts.push(dayBase * totalTravelers);
+                }
+
+                // Generate itinerary
+                const itineraryDays = [];
+                const activityOptions = activities.length > 0 ? activities : ['adventure', 'nature', 'photography',
+                    'food'
+                ];
+                const actLabels = {
+                    adventure: 'Outdoor adventure',
+                    nature: 'Nature walk',
+                    photography: 'Photography session',
+                    food: 'Food tasting',
+                    culture: 'Cultural visit',
+                    shopping: 'Shopping',
+                    nightlife: 'Nightlife experience',
+                    relaxation: 'Relaxation time'
+                };
+
+                const startDateObj = new Date(start);
+                for (let i = 0; i < duration; i++) {
+                    const dateObj = new Date(startDateObj);
+                    dateObj.setDate(dateObj.getDate() + i);
+                    const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                    const dayActs = [];
+                    const chosen = activityOptions[Math.floor(Math.random() * activityOptions.length)];
+                    dayActs.push({ time: '07:00',
+                        activity: `Morning walk & breakfast at local cafe near ${dest}`, cost: Math.round(
+                            300 + Math.random() * 400) });
+                    dayActs.push({ time: '09:00', activity: actLabels[chosen] || 'Explore the area',
+                    cost: Math.round(500 + Math.random() * 1500) });
+                    dayActs.push({ time: '12:30', activity: 'Lunch at recommended restaurant',
+                    cost: Math.round(400 + Math.random() * 600) });
+                    dayActs.push({ time: '14:00',
+                        activity: chosen === 'relaxation' ? 'Free time / spa' : 'Visit nearby attraction',
+                        cost: Math.round(300 + Math.random() * 1000) });
+                    dayActs.push({ time: '18:00', activity: 'Evening walk & shopping', cost: Math.round(200 + Math
+                        .random() * 800) });
+                    dayActs.push({ time: '20:00', activity: 'Dinner & cultural experience',
+                    cost: Math.round(500 + Math.random() * 1000) });
+                    itineraryDays.push({ date: dateStr, activities: dayActs });
+                }
+
+                // Nearby attractions
+                const nearby = [
+                    'Local Market', 'Heritage Temple', 'Scenic Viewpoint', 'Riverfront Promenade',
+                    'National Park', 'Waterfall', 'Hilltop Sunset Point', 'Museum & Gallery'
+                ];
+
+                // Restaurants
+                const restaurants = [
+                    'The Local Table', 'Spice Route Cafe', 'Himalayan Diner', 'Coastal Breeze',
+                    'Mountain View Restaurant', 'Street Food Corner', 'Rooftop Terrace Grill'
+                ];
+
+                // Hotels
+                const hotels = [
+                    'Serenity Inn', 'Mountain Retreat', 'Grand Horizon Hotel', 'Cozy Homestay',
+                    'Lakeside Resort', 'Urban Comfort Hotel'
+                ];
+
+                return {
+                    destination: dest,
+                    budget,
+                    currency,
+                    duration,
+                    travelers: totalTravelers,
+                    style,
+                    transport,
+                    accommodation,
+                    activities: activityOptions,
+                    totalCost,
+                    remaining,
+                    percentUsed,
+                    budgetItems,
+                    dailyCosts,
+                    itineraryDays,
+                    nearby,
+                    restaurants,
+                    hotels,
+                    startDate: start,
+                    endDate: end
+                };
+            }
+
+            function displayTripResults(data) {
+                lastGeneratedData = data;
+                const symbol = currencySymbol(data.currency);
+
+                // Show output, hide empty
+                document.getElementById('planner-empty').style.display = 'none';
+                const output = document.getElementById('planner-output');
+                output.style.display = 'block';
+
+                // Build output HTML
+                output.innerHTML = `
+                    <div style="background:var(--bg); border-radius:var(--radius); padding:28px; border:1px solid var(--border-color);">
+                        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                            <div>
+                                <h3 class="text-xl font-bold">${data.destination}</h3>
+                                <p class="text-sm" style="color:var(--text-secondary);">${data.duration} days · ${data.travelers} travelers · ${data.style} style</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="btn-accent !py-2 !px-4 !text-sm" id="save-trip-btn">
+                                    <i class="fas fa-bookmark"></i> Save Trip
+                                </button>
+                                <button class="btn-outline !py-2 !px-4 !text-sm" id="view-itinerary-btn">
+                                    <i class="fas fa-calendar-alt"></i> Itinerary
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick summary cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                            <div style="background:var(--bg-card); border-radius:var(--radius-sm); padding:16px; border:1px solid var(--border-color);">
+                                <div class="text-xs" style="color:var(--text-secondary);">Total Budget</div>
+                                <div class="text-lg font-bold">${symbol}${data.budget.toLocaleString()}</div>
+                            </div>
+                            <div style="background:var(--bg-card); border-radius:var(--radius-sm); padding:16px; border:1px solid var(--border-color);">
+                                <div class="text-xs" style="color:var(--text-secondary);">Estimated Cost</div>
+                                <div class="text-lg font-bold" style="color:var(--accent);">${symbol}${data.totalCost.toLocaleString()}</div>
+                            </div>
+                            <div style="background:var(--bg-card); border-radius:var(--radius-sm); padding:16px; border:1px solid var(--border-color);">
+                                <div class="text-xs" style="color:var(--text-secondary);">Remaining</div>
+                                <div class="text-lg font-bold" style="color:${data.remaining >= 0 ? '#22C55E' : '#EF4444'};">${symbol}${data.remaining.toLocaleString()}</div>
+                            </div>
+                            <div style="background:var(--bg-card); border-radius:var(--radius-sm); padding:16px; border:1px solid var(--border-color);">
+                                <div class="text-xs" style="color:var(--text-secondary);">Per Day</div>
+                                <div class="text-lg font-bold">${symbol}${Math.round(data.totalCost / data.duration).toLocaleString()}</div>
+                            </div>
+                        </div>
+
+                        <!-- Nearby attractions & recommendations -->
+                        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+                            <div>
+                                <h4 class="font-semibold text-sm mb-2">📍 Nearby Attractions</h4>
+                                <ul class="text-sm space-y-1" style="color:var(--text-secondary);">
+                                    ${data.nearby.slice(0, 5).map(n => `<li>• ${n}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm mb-2">🍽️ Recommended Restaurants</h4>
+                                <ul class="text-sm space-y-1" style="color:var(--text-secondary);">
+                                    ${data.restaurants.slice(0, 5).map(r => `<li>• ${r}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm mb-2">🏨 Hotel Suggestions</h4>
+                                <ul class="text-sm space-y-1" style="color:var(--text-secondary);">
+                                    ${data.hotels.slice(0, 5).map(h => `<li>• ${h}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Transportation & accommodation details -->
+                        <div class="flex flex-wrap gap-4 text-sm" style="color:var(--text-secondary);">
+                            <span><strong>Transport:</strong> ${data.transport}</span>
+                            <span><strong>Accommodation:</strong> ${data.accommodation}</span>
+                            <span><strong>Activities:</strong> ${data.activities.map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(', ')}</span>
+                            <span><strong>Dates:</strong> ${data.startDate} → ${data.endDate}</span>
+                        </div>
+                    </div>
+                `;
+
+                // Update budget section
+                updateBudgetSection(data);
+
+                // Update itinerary section
+                document.getElementById('itinerary-content').innerHTML = renderItinerary(data.itineraryDays, data.currency);
+
+                // Store for saving
+                allTripsGenerated.push(data);
+            }
+
+            function updateBudgetSection(data) {
+                const symbol = currencySymbol(data.currency);
+                currentCurrency = data.currency;
+
+                // Budget summary
+                document.getElementById('budget-summary').innerHTML = renderBudgetSummary({
+                    items: data.budgetItems,
+                    total: data.totalCost,
+                    remaining: data.remaining,
+                    percentUsed: data.percentUsed,
+                    currency: data.currency
+                });
+
+                // Progress
+                document.getElementById('budget-progress').style.width = Math.min(100, data.percentUsed) + '%';
+                document.getElementById('budget-used-label').textContent = data.percentUsed + '%';
+                document.getElementById('budget-remaining-label').textContent = symbol + data.remaining.toLocaleString();
+                document.getElementById('total-cost-label').textContent = symbol + data.totalCost.toLocaleString();
+
+                // Daily costs
+                document.getElementById('daily-cost-list').innerHTML = renderDailyCosts(data.dailyCosts, data.currency);
+
+                // Chart
+                const ctx = document.getElementById('budget-chart').getContext('2d');
+                if (budgetChartInstance) budgetChartInstance.destroy();
+
+                budgetChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.budgetItems.map(i => i.label),
+                        datasets: [{
+                            data: data.budgetItems.map(i => i.amount),
+                            backgroundColor: data.budgetItems.map(i => i.color),
+                            borderWidth: 2,
+                            borderColor: 'var(--bg-card)',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 16,
+                                    usePointStyle: true,
+                                    color: 'var(--text-primary)',
+                                    font: { family: 'Inter', size: 11 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = Math.round((context.parsed / total) * 100);
+                                        return `${context.label}: ${symbol}${context.parsed.toLocaleString()} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '62%',
+                    }
+                });
+
+                // Scroll to budget section on mobile
+                document.getElementById('budget').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ━━━ EVENT DELEGATION ━━━
+
+            document.addEventListener('click', function(e) {
+                const target = e.target;
+
+                // ── Nav links (desktop + mobile) ──
+                const navLink = target.closest('[data-nav], [data-nav-mobile]');
+                if (navLink) {
+                    e.preventDefault();
+                    const href = navLink.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+                        document.getElementById('mobile-menu')?.classList.remove('active');
+                    }
+                }
+
+                // ── Logo ──
+                if (target.closest('#logo-link')) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                // ── Hero buttons ──
+                if (target.closest('#hero-plan-btn')) {
+                    e.preventDefault();
+                    document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                }
+                if (target.closest('#hero-explore-btn')) {
+                    e.preventDefault();
+                    document.getElementById('destinations').scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // ── Mobile menu ──
+                if (target.closest('#mobile-menu-btn')) {
+                    e.preventDefault();
+                    document.getElementById('mobile-menu').classList.toggle('active');
+                }
+
+                // ── Dark toggle ──
+                if (target.closest('#dark-toggle')) {
+                    e.preventDefault();
+                    document.body.classList.toggle('dark');
+                    const icon = document.getElementById('dark-icon');
+                    if (document.body.classList.contains('dark')) {
+                        icon.className = 'fas fa-sun';
+                    } else {
+                        icon.className = 'fas fa-moon';
+                    }
+                }
+
+                // ── Login modal ──
+                if (target.closest('#login-btn') || target.closest('#mobile-login-link')) {
+                    e.preventDefault();
+                    document.getElementById('login-modal').classList.add('active');
+                }
+                if (target.closest('#modal-close-btn')) {
+                    e.preventDefault();
+                    document.getElementById('login-modal').classList.remove('active');
+                }
+                if (target.closest('#login-modal') && !target.closest('.modal-content')) {
+                    document.getElementById('login-modal').classList.remove('active');
+                }
+
+                // ── Signup switch ──
+                if (target.closest('#signup-switch')) {
+                    e.preventDefault();
+                    showToast('Sign-up feature coming soon!', 'fas fa-info-circle');
+                }
+
+                // ── Destination tabs ──
+                const tabBtn = target.closest('[data-tab]');
+                if (tabBtn) {
+                    e.preventDefault();
+                    const tab = tabBtn.dataset.tab;
+                    currentTab = tab;
+                    document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+                    tabBtn.classList.add('active');
+                    mountDestinations(tab);
+                }
+
+                // ── Explore destination buttons ──
+                const exploreBtn = target.closest('.explore-dest-btn');
+                if (exploreBtn) {
+                    e.preventDefault();
+                    const dest = exploreBtn.dataset.dest;
+                    document.getElementById('form-dest').value = dest;
+                    document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                    showToast(`📍 Exploring ${dest} — fill in details to plan!`, 'fas fa-map-pin');
+                }
+
+                // ── Search result click ──
+                const searchItem = target.closest('[data-search-dest]');
+                if (searchItem) {
+                    e.preventDefault();
+                    const dest = searchItem.dataset.searchDest;
+                    document.getElementById('global-search').value = dest;
+                    document.getElementById('search-results').classList.remove('active');
+                    document.getElementById('form-dest').value = dest;
+                    document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                    showToast(`📍 ${dest} selected — plan your trip!`, 'fas fa-check');
+                }
+
+                // ── Trending tags ──
+                const trendingTag = target.closest('.trending-tag');
+                if (trendingTag) {
+                    e.preventDefault();
+                    const dest = trendingTag.dataset.dest;
+                    document.getElementById('global-search').value = dest;
+                    document.getElementById('form-dest').value = dest;
+                    document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                    performSearch(dest);
+                }
+
+                // ── Save trip ──
+                if (target.closest('#save-trip-btn')) {
+                    e.preventDefault();
+                    if (lastGeneratedData) {
+                        const exists = savedTrips.some(t => t.destination === lastGeneratedData.destination && t
+                            .startDate === lastGeneratedData.startDate);
+                        if (!exists) {
+                            savedTrips.push({
+                                destination: lastGeneratedData.destination,
+                                budget: lastGeneratedData.budget,
+                                currency: lastGeneratedData.currency,
+                                duration: lastGeneratedData.duration,
+                                travelers: lastGeneratedData.travelers,
+                                accommodation: lastGeneratedData.accommodation,
+                                startDate: lastGeneratedData.startDate,
+                                endDate: lastGeneratedData.endDate,
+                                data: lastGeneratedData
+                            });
+                            mountSavedTrips();
+                            showToast('✅ Trip saved successfully!', 'fas fa-check-circle');
+                        } else {
+                            showToast('⚠️ Trip already saved!', 'fas fa-exclamation-circle');
+                        }
+                    }
+                }
+
+                // ── View itinerary ──
+                if (target.closest('#view-itinerary-btn')) {
+                    e.preventDefault();
+                    document.getElementById('itinerary-section').scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // ── View saved trip ──
+                const viewSaved = target.closest('.view-saved-trip');
+                if (viewSaved) {
+                    e.preventDefault();
+                    const idx = parseInt(viewSaved.dataset.savedIdx);
+                    const trip = savedTrips[idx];
+                    if (trip && trip.data) {
+                        displayTripResults(trip.data);
+                        document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                        showToast(`📋 Loaded ${trip.destination} plan!`, 'fas fa-check');
+                    }
+                }
+
+                // ── Remove saved trip ──
+                const removeBtn = target.closest('[data-remove-trip]');
+                if (removeBtn) {
+                    e.preventDefault();
+                    const idx = parseInt(removeBtn.dataset.removeTrip);
+                    savedTrips.splice(idx, 1);
+                    mountSavedTrips();
+                    showToast('🗑️ Trip removed', 'fas fa-trash-alt');
+                }
+
+                // ── Contact form ──
+                if (target.closest('#contact-form button[type="submit"]')) {
+                    e.preventDefault();
+                    const form = document.getElementById('contact-form');
+                    const inputs = form.querySelectorAll('input, textarea');
+                    let valid = true;
+                    inputs.forEach(inp => {
+                        if (inp.hasAttribute('required') && !inp.value.trim()) valid = false;
+                    });
+                    if (valid) {
+                        showToast('📩 Message sent! We\'ll get back to you soon.', 'fas fa-paper-plane');
+                        form.reset();
+                    } else {
+                        showToast('⚠️ Please fill in all required fields.', 'fas fa-exclamation-circle');
+                    }
+                }
+
+                // ── Login form ──
+                if (target.closest('#login-form button[type="submit"]')) {
+                    e.preventDefault();
+                    const email = document.querySelector('#login-form input[type="email"]');
+                    const pass = document.querySelector('#login-form input[type="password"]');
+                    if (email && pass && email.value.trim() && pass.value.trim()) {
+                        showToast('🔐 Signed in successfully! (Demo)', 'fas fa-check-circle');
+                        document.getElementById('login-modal').classList.remove('active');
+                    } else {
+                        showToast('⚠️ Please enter email and password.', 'fas fa-exclamation-circle');
+                    }
+                }
+
+                // ── Reset form ──
+                if (target.closest('#reset-form-btn')) {
+                    e.preventDefault();
+                    document.getElementById('trip-form').reset();
+                    document.getElementById('planner-empty').style.display = 'block';
+                    document.getElementById('planner-output').style.display = 'none';
+                    document.getElementById('itinerary-content').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-day"></i>
+                            <h3 class="text-lg font-semibold mt-2" style="color:var(--text-primary);">No itinerary yet</h3>
+                            <p class="text-sm mt-1" style="color:var(--text-secondary);">Generate a trip plan to see your daily itinerary here.</p>
+                        </div>
+                    `;
+                    lastGeneratedData = null;
+                    document.querySelectorAll('.activity-checkbox').forEach(c => c.checked = false);
+                }
+            });
+
+            // ━━━ FORM SUBMISSION ━━━
+
+            document.getElementById('trip-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const dest = document.getElementById('form-dest').value.trim();
+                const budget = document.getElementById('form-budget').value.trim();
+                const currency = document.getElementById('form-currency').value;
+                const start = document.getElementById('form-start').value;
+                const end = document.getElementById('form-end').value;
+                const adults = document.getElementById('form-adults').value;
+                const children = document.getElementById('form-children').value;
+                const style = document.getElementById('form-style').value;
+                const transport = document.getElementById('form-transport').value;
+                const accommodation = document.getElementById('form-accommodation').value;
+                const checkedActivities = document.querySelectorAll('.activity-checkbox:checked');
+                const activities = Array.from(checkedActivities).map(c => c.value);
+
+                // Validation
+                let valid = true;
+                const destErr = document.getElementById('dest-error');
+
+                if (!dest) {
+                    destErr.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    destErr.classList.add('hidden');
+                }
+
+                if (!budget || parseFloat(budget) < 1) {
+                    showToast('⚠️ Please enter a valid budget amount.', 'fas fa-exclamation-circle');
+                    valid = false;
+                }
+
+                if (!start || !end) {
+                    showToast('⚠️ Please select start and end dates.', 'fas fa-exclamation-circle');
+                    valid = false;
+                }
+
+                if (start && end && new Date(end) <= new Date(start)) {
+                    showToast('⚠️ End date must be after start date.', 'fas fa-exclamation-circle');
+                    valid = false;
+                }
+
+                if (!adults || parseInt(adults) < 1) {
+                    showToast('⚠️ At least 1 adult is required.', 'fas fa-exclamation-circle');
+                    valid = false;
+                }
+
+                if (!valid) return;
+
+                const formData = {
+                    destination: dest,
+                    budget: parseFloat(budget),
+                    currency,
+                    startDate: start,
+                    endDate: end,
+                    adults: parseInt(adults) || 2,
+                    children: parseInt(children) || 0,
+                    style,
+                    transport,
+                    accommodation,
+                    activities: activities.length > 0 ? activities : ['adventure', 'nature', 'photography', 'food']
+                };
+
+                const result = generateTripData(formData);
+                displayTripResults(result);
+                showToast(`🌍 Trip to ${dest} generated!`, 'fas fa-wand-magic-sparkles');
+
+                // Scroll to results
+                document.getElementById('planner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            // ━━━ SEARCH INPUT ━━━
+
+            document.getElementById('global-search').addEventListener('input', function(e) {
+                performSearch(e.target.value);
+            });
+
+            document.getElementById('global-search').addEventListener('blur', function() {
+                setTimeout(() => {
+                    document.getElementById('search-results').classList.remove('active');
+                }, 200);
+            });
+
+            document.getElementById('global-search').addEventListener('focus', function() {
+                if (this.value.trim()) {
+                    performSearch(this.value);
+                }
+            });
+
+            document.getElementById('search-btn').addEventListener('click', function() {
+                const val = document.getElementById('global-search').value.trim();
+                if (val) {
+                    const match = searchableDestinations.find(d => d.toLowerCase() === val.toLowerCase());
+                    if (match) {
+                        document.getElementById('form-dest').value = match;
+                        document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                        showToast(`📍 ${match} selected!`, 'fas fa-check');
+                    } else {
+                        // Search in all destinations
+                        const found = allDestinations.find(d => d.name.toLowerCase().includes(val.toLowerCase()));
+                        if (found) {
+                            document.getElementById('form-dest').value = found.name;
+                            document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+                            showToast(`📍 ${found.name} selected!`, 'fas fa-check');
+                        } else {
+                            showToast(`🔍 No destination found for "${val}". Try a different search.`,
+                            'fas fa-search');
+                        }
+                    }
+                    document.getElementById('search-results').classList.remove('active');
+                }
+            });
+
+            // ━━━ KEYBOARD: Enter in search ━━━
+            document.getElementById('global-search').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('search-btn').click();
+                }
+            });
+
+            // ━━━ ACTIVITY CLICK (toggle checkbox on label click) ━━━
+            document.getElementById('activities-container').addEventListener('click', function(e) {
+                const label = e.target.closest('[data-activity-id]');
+                if (label) {
+                    const cb = label.querySelector('.activity-checkbox');
+                    if (cb) {
+                        cb.checked = !cb.checked;
+                    }
+                }
+            });
+
+            // ━━━ INIT ━━━
+
+            function init() {
+                mountDestinations('india');
+                mountActivities();
+                mountPacking();
+                mountTips();
+                mountSavedTrips();
+
+                // Set default dates
+                const today = new Date();
+                const future = new Date(today);
+                future.setDate(future.getDate() + 7);
+                document.getElementById('form-start').value = today.toISOString().split('T')[0];
+                document.getElementById('form-end').value = future.toISOString().split('T')[0];
+
+                // Dark mode detection
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.body.classList.add('dark');
+                    document.getElementById('dark-icon').className = 'fas fa-sun';
+                }
+            }
+
+            init();
+
+            // ━━━ EXPOSE FOR DEMO ━━━
+            window.__travelApp = {
+                destinationsIndia,
+                destinationsWorld,
+                savedTrips,
+                generateTripData,
+                displayTripResults
+            };
+
+        })();
+    </script>
+</body>
+</html>
